@@ -1,0 +1,336 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SONformation – Espace Employé</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gestion/style1.css' %}">
+</head>
+<body>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1><span class="son">SON</span>Formation</h1>
+      <small>GROUPE SONATRACH</small>
+    </div>
+
+    <p class="menu-label">ESPACE EMPLOYÉ</p>
+
+    <nav class="menu">
+      <a href="#dashboard" class="menu-item active">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Tableau de bord
+      </a>
+      <a href="#formations" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg>
+        Formations disponibles
+      </a>
+      <a href="#inscriptions" class="menu-item">
+        <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        Mes inscriptions
+      </a>
+      <a href="#proposer" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Proposer une formation
+      </a>
+    </nav>
+
+    <div class="help-box">
+      <div class="help-icon">?</div>
+      <div>
+        <strong>Matricule: {{ employe.matricule }}</strong>
+        <small>{{ employe.poste }}</small>
+      </div>
+    </div>
+
+    <a href="{% url 'employe_logout' %}" class="menu-item logout">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      Déconnexion
+    </a>
+  </aside>
+
+  <!-- ============ CONTENU PRINCIPAL ============ -->
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">ESPACE EMPLOYÉ</span>
+        <h2>Tableau de bord</h2>
+        <p>Bienvenue sur votre espace formation, {{ employe.prenom }} {{ employe.nom }}</p>
+      </div>
+
+      <div class="topbar-right">
+        <button class="bell" aria-label="Notifications" type="button">
+          <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          {% if mes_inscriptions %}
+            <span class="dot"></span>
+          {% endif %}
+        </button>
+        <div class="separator"></div>
+        <div class="user">
+          <div class="avatar">{{ employe.prenom|slice:":1" }}{{ employe.nom|slice:":1" }}</div>
+          <div>
+            <strong>{{ employe.prenom }} {{ employe.nom }}</strong>
+            <small>{{ employe.poste }} (Matricule: {{ employe.matricule }})</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="dashboard">
+
+      <!-- Messages Flash Django -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Bannière Hero -->
+      <section class="hero">
+        <div class="hero-text">
+          <span class="hero-tag"><i></i> VOTRE PARCOURS, VOTRE AVENIR</span>
+          <h3>Développez vos compétences professionnelles</h3>
+          <p>Consultez le catalogue des formations validées et postulez directement.</p>
+          <a href="#formations" class="btn-orange">Explorer les formations &rarr;</a>
+        </div>
+        <div class="hero-badge">
+          <div class="hero-badge-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg>
+          </div>
+          <div>
+            <strong>{{ formations|length }}</strong>
+            <small>formation{{ formations|length|pluralize }} disponible{{ formations|length|pluralize }}</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Statistiques -->
+      <section class="stats">
+        <article class="stat">
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg>
+          </div>
+          <div class="stat-body">
+            <span>Formations disponibles</span>
+            <strong class="count" data-target="{{ formations|length }}">{{ formations|length }}</strong>
+            <em class="teal">Catalogue actif</em>
+          </div>
+          <span class="arrow">&rarr;</span>
+        </article>
+
+        <article class="stat">
+          <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          </div>
+          <div class="stat-body">
+            <span>Mes inscriptions</span>
+            <strong class="count" data-target="{{ mes_inscriptions|length }}" data-pad="2">
+              {% if mes_inscriptions|length < 10 %}0{% endif %}{{ mes_inscriptions|length }}
+            </strong>
+            <em class="teal">Inscriptions enregistrées</em>
+          </div>
+          <span class="arrow">&rarr;</span>
+        </article>
+
+        <article class="stat">
+          <div class="stat-icon orange">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="stat-body">
+            <span>Poste occupé</span>
+            <strong style="font-size: 16px; margin-top: 4px; line-height: 1.3;">{{ employe.poste }}</strong>
+            <em class="orange-text">Matricule: {{ employe.matricule }}</em>
+          </div>
+          <span class="arrow">&rarr;</span>
+        </article>
+
+        <article class="stat">
+          <div class="stat-icon mint">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="stat-body">
+            <span>Statut compte</span>
+            <strong style="font-size: 18px; margin-top: 4px; color: var(--teal);">Actif</strong>
+            <em class="teal">{{ employe.nom|upper }} {{ employe.prenom }}</em>
+          </div>
+          <span class="arrow">&rarr;</span>
+        </article>
+      </section>
+
+      <!-- Section Formations Disponibles -->
+      <section id="formations">
+        <div class="section-head">
+          <div>
+            <h3>Formations disponibles</h3>
+            <p>Toutes les sessions de formation validées ouvertes aux inscriptions</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="searchInput" placeholder="Rechercher une formation...">
+          </div>
+        </div>
+
+        <div class="cards" id="cards">
+          {% for formation in formations %}
+            <article class="card">
+              <div class="card-icon green">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg>
+              </div>
+              <span class="cat">FORMATION VALIDÉE</span>
+              <h4>{{ formation.intitule }}</h4>
+              <div class="meta">
+                <span>
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  {{ formation.duree }}
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                  {{ formation.date }}
+                </span>
+              </div>
+              <form method="POST" action="{% url 'inscrire_formation' formation.id %}" style="margin-top: 14px;">
+                {% csrf_token %}
+                <button type="submit" class="btn-submit" style="width: 100%; padding: 10px 14px; font-size: 12px;">
+                  S'inscrire à cette formation &rarr;
+                </button>
+              </form>
+            </article>
+          {% empty %}
+            <p class="empty-state" style="grid-column: 1 / -1;">
+              Aucune formation validée n'est disponible actuellement.
+            </p>
+          {% endfor %}
+        </div>
+        <p class="no-result" id="noResult">Aucune formation ne correspond à votre recherche.</p>
+      </section>
+
+      <!-- Section Mes Dernières Inscriptions -->
+      <section id="inscriptions" style="margin-top: 40px;">
+        <div class="section-head">
+          <div>
+            <h3>Mes inscriptions</h3>
+            <p>Suivez l'état d'avancement de vos demandes d'inscription</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>FORMATION</th>
+                <th>DURÉE</th>
+                <th>DATE DE FORMATION</th>
+                <th>DATE DE DEMANDE</th>
+                <th>STATUT</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inscription in mes_inscriptions %}
+                <tr>
+                  <td>
+                    <span class="row-icon">
+                      <svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg>
+                    </span>
+                    {{ inscription.formation.intitule }}
+                  </td>
+                  <td>{{ inscription.formation.duree }}</td>
+                  <td class="teal-text">{{ inscription.formation.date }}</td>
+                  <td>{{ inscription.dateInscription|date:"d/m/Y" }}</td>
+                  <td>
+                    {% if inscription.statut == 'Confirmée' or inscription.statut == 'Validée' %}
+                      <span class="status ok">{{ inscription.statut }}</span>
+                    {% elif inscription.statut == 'Annulée' or inscription.statut == 'Refusée' %}
+                      <span class="status refused">{{ inscription.statut }}</span>
+                    {% else %}
+                      <span class="status wait">{{ inscription.statut }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="empty-state">
+                    Vous n'êtes actuellement inscrit à aucune formation.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section Proposer une Formation -->
+      <section id="proposer" class="form-card" style="margin-top: 40px;">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 8px;">
+          <div class="row-icon" style="background: #fdeadd; color: var(--orange); width: 38px; height: 38px;">
+            <svg viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div>
+            <h3>Proposer une nouvelle formation</h3>
+            <p style="margin-bottom: 0;">Transmettez votre proposition à l'administrateur RH pour étude et validation.</p>
+          </div>
+        </div>
+
+        <form action="{% url 'proposer_formation' %}" method="POST" style="margin-top: 22px;">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prop_intitule">Intitulé de la formation</label>
+              <input
+                type="text"
+                id="prop_intitule"
+                name="intitule"
+                placeholder="Ex: Analyse de données avec Python"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prop_duree">Durée</label>
+              <input
+                type="text"
+                id="prop_duree"
+                name="duree"
+                placeholder="Ex: 4 jours"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prop_date">Date ou Période souhaitée</label>
+              <input
+                type="text"
+                id="prop_date"
+                name="date"
+                placeholder="Ex: 15 – 19 Novembre 2026"
+                required
+              />
+            </div>
+
+            <div>
+              <button type="submit" class="btn-submit btn-orange-submit" style="width: 100%;">
+                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path d="m5 12 5 5L20 7"/></svg>
+                Soumettre la proposition
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="{% static 'gestion/script1.js' %}"></script>
+</body>
+</html>

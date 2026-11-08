@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SONformation – Connexion Administrateur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gestion/style.css' %}"/>
+</head>
+<body>
+  <div class="bg" style="background-image: url('{% static 'gestion/sonformation.jpg' %}');"></div>
+
+  <!-- Formulaire de connexion administrateur -->
+  <div class="container">
+
+    <div class="logo">
+      <span class="son">SON</span><span class="form">Formation</span>
+    </div>
+
+    <div class="welcome">Espace Administrateur</div>
+
+    <!-- Messages flash Django -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="msg-box {% if message.tags %}{{ message.tags }}{% else %}error{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'admin_login' %}" style="width: 100%;">
+      {% csrf_token %}
+
+      <div class="field">
+        <input
+          type="text"
+          id="identifiant"
+          name="identifiant"
+          placeholder="Identifiant"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <input
+          type="password"
+          id="mot_de_passe"
+          name="mot_de_passe"
+          placeholder="Mot de passe"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="btn-wrap">
+        <button type="submit" class="btn" id="btnAdminLogin">
+          <span>Se connecter</span>
+        </button>
+      </div>
+    </form>
+
+    <div style="text-align: center;">
+      <a href="{% url 'employe_login' %}" class="portal-link">
+        &larr; Accès Espace Employé
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+</body>
+</html>

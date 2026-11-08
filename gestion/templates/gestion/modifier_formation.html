@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SONformation – Modifier la formation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gestion/style1.css' %}">
+</head>
+<body>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1><span class="son">SON</span>Formation</h1>
+      <small>GROUPE SONATRACH</small>
+    </div>
+
+    <p class="menu-label">ESPACE ADMINISTRATEUR</p>
+
+    <nav class="menu">
+      <a href="{% url 'admin_dashboard' %}" class="menu-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Tableau de bord
+      </a>
+      <a href="{% url 'admin_dashboard' %}#formations" class="menu-item active">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Modifier formation
+      </a>
+    </nav>
+
+    <div class="help-box">
+      <div class="help-icon">
+        <svg viewBox="0 0 24 24" style="width: 18px; height: 18px;"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-6h2Zm0-8h-2V7h2Z"/></svg>
+      </div>
+      <div>
+        <strong>Édition RH</strong>
+        <small>ID: #{{ formation.id }}</small>
+      </div>
+    </div>
+
+    <a href="{% url 'admin_logout' %}" class="menu-item logout">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      Déconnexion
+    </a>
+  </aside>
+
+  <!-- ============ CONTENU PRINCIPAL ============ -->
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">ADMINISTRATION &bull; ÉDITION</span>
+        <h2>Modifier une formation</h2>
+        <p>Mettre à jour les informations de la session : {{ formation.intitule }}</p>
+      </div>
+
+      <div class="topbar-right">
+        <a href="{% url 'admin_dashboard' %}" class="btn-action btn-edit" style="padding: 10px 16px; font-size: 13px;">
+          &larr; Retour au tableau de bord
+        </a>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Messages Flash Django -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Formulaire d'édition -->
+      <section class="form-card" style="max-width: 800px; margin: 20px auto 0;">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border);">
+          <div class="row-icon" style="background: #e3eef8; color: #1f5f8b; width: 44px; height: 44px;">
+            <svg viewBox="0 0 24 24" style="width: 22px; height: 22px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <div>
+            <h3 style="font-size: 20px;">Détails de la formation #{{ formation.id }}</h3>
+            <p style="margin-bottom: 0;">Modifiez les champs ci-dessous puis cliquez sur "Enregistrer les modifications".</p>
+          </div>
+        </div>
+
+        <form method="POST" action="{% url 'modifier_formation' formation.id %}">
+          {% csrf_token %}
+
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="form-group">
+              <label for="id_intitule">Intitulé de la formation</label>
+              <input
+                type="text"
+                id="id_intitule"
+                name="intitule"
+                value="{{ formation.intitule }}"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="id_date">Date ou Période</label>
+              <input
+                type="text"
+                id="id_date"
+                name="date"
+                value="{{ formation.date|date:'Y-m-d'|default:formation.date }}"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="id_duree">Durée</label>
+              <input
+                type="text"
+                id="id_duree"
+                name="duree"
+                value="{{ formation.duree }}"
+                required
+              />
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 10px; padding-top: 20px; border-top: 1px solid var(--border);">
+              <a href="{% url 'admin_dashboard' %}" class="btn-action btn-cancel" style="padding: 12px 20px; font-size: 13px;">
+                Annuler
+              </a>
+              <button type="submit" class="btn-submit" style="padding: 12px 28px;">
+                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path d="m5 12 5 5L20 7"/></svg>
+                Enregistrer les modifications
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="{% static 'gestion/script1.js' %}"></script>
+</body>
+</html>
