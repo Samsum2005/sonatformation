@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div class="bg"></div>
+ 
+  <!-- Formulaire de connexion -->
+  <div class="container">
+ 
+    <div class="logo">
+      <span class="son">SON</span><span class="form">Formation</span>
+    </div>
+ 
+    <div class="welcome">Bienvenue</div>
+ 
+    <div class="field">
+      <input
+        type="text"
+        id="nom"
+        placeholder="Nom de l'utilisateur"
+        autocomplete="off"
+      />
+    </div>
+ 
+    <div class="field">
+      <input
+        type="text"
+        id="matricule"
+        placeholder="Matricule"
+        autocomplete="off"
+        inputmode="numeric"
+      />
+    </div>
+ 
+    <p class="error-msg" id="errorMsg"></p>
+ 
+    <div class="btn-wrap">
+      <button class="btn" id="btnInscrire" onclick="handleSubmit()">
+        <span>S'inscrire</span>
+      </button>
+    </div>
+ 
+  </div>
+ 
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+ 
+  <script src="script.js"></script> 
+</body>
+</html>
